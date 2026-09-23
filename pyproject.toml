@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cyber-port-scanner"
+version = "2.0.0"
+authors = [
+  { name="Security Research Team" },
+]
+description = "High-performance Python Port Scanner and Defensive Security Posture Audit Suite"
+readme = "README.md"
+requires-python = ">=3.8"
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Topic :: Security",
+    "Topic :: System :: Networking",
+]
+
+[project.scripts]
+portscanner = "port_scanner:main"
+portscanner-web = "web_server:start_server"

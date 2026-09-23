@@ -1,0 +1,20 @@
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+.venv/
+
+# Logs and outputs
+*.log
+scan_results.*
+test_output.*
+*.tmp
+
+# Editor
+.vscode/
+.idea/
+.DS_Store

@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cyber Security Port Scanner & Defensive Audit Suite</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Top Navigation -->
+        <header class="navbar">
+            <div class="logo-area">
+                <span class="shield-icon">🛡️</span>
+                <div>
+                    <h1>CYBER SENTINEL</h1>
+                    <p class="text-muted text-xs mono">Autonomous Port Scanner & Defensive Posture Auditor</p>
+                </div>
+            </div>
+            <div class="nav-actions">
+                <div class="status-indicator">
+                    <span class="pulse-dot" id="systemStatusDot"></span>
+                    <span id="systemStatusText">Engine Ready</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Configuration Panel -->
+        <section class="glass-card scan-config-section">
+            <h2>⚡ SCAN TARGET & PARAMETERS</h2>
+
+            <div class="form-row">
+                <div class="form-group" style="flex: 2;">
+                    <label for="targetInput">Target IP / Domain / CIDR Range</label>
+                    <input type="text" id="targetInput" class="mono" value="127.0.0.1" placeholder="e.g. 127.0.0.1, scanme.nmap.org, 192.168.1.0/29">
+                </div>
+                <div class="form-group" style="flex: 2;">
+                    <label for="portsInput">Port Range or List (optional if Common Ports is checked)</label>
+                    <input type="text" id="portsInput" class="mono" placeholder="e.g. 21,22,80,443,3306,8080 or 1-1024">
+                </div>
+                <div class="form-group checkbox-group" style="flex: 1;">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="commonPortsCheck" checked>
+                        <span>Top Common Ports (~38)</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Presets -->
+            <div class="presets-container">
+                <span class="preset-title">Presets:</span>
+                <button type="button" class="btn-chip" onclick="setPreset('localhost')">Localhost (127.0.0.1)</button>
+                <button type="button" class="btn-chip" onclick="setPreset('web_db')">Web & Databases (80,443,3306,5432,6379,27017)</button>
+                <button type="button" class="btn-chip" onclick="setPreset('remote_access')">Remote Access (22,23,3389,5900)</button>
+                <button type="button" class="btn-chip" onclick="setPreset('top100')">Port Range 1 - 100</button>
+            </div>
+
+            <!-- Advanced Row -->
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="engineSelect">Scanning Engine</label>
+                    <select id="engineSelect">
+                        <option value="async" selected>⚡ AsyncIO Engine (Ultra High Speed)</option>
+                        <option value="threads">🧵 ThreadPoolExecutor (Multi-Threaded)</option>
+                        <option value="udp">📡 UDP Probe Engine (DNS, NTP, SNMP)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="threadsInput">Worker Concurrency / Threads</label>
+                    <input type="number" id="threadsInput" value="50" min="1" max="500">
+                </div>
+                <div class="form-group">
+                    <label for="timeoutInput">Socket Timeout (seconds)</label>
+                    <input type="number" id="timeoutInput" value="1.0" step="0.1" min="0.1" max="10">
+                </div>
+                <div class="form-group checkbox-group">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="bannerCheck" checked>
+                        <span>Service & SSL/TLS Grab</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Buttons -->
+            <div class="action-buttons">
+                <button id="startScanBtn" class="btn-primary" onclick="startScan()">
+                    <span>🚀 Launch Security Scan</span>
+                </button>
+                <button id="stopScanBtn" class="btn-danger hidden" onclick="stopScan()">
+                    <span>⏹ Stop Scan</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- Live Progress Section -->
+        <section id="progressSection" class="glass-card progress-card hidden">
+            <div class="progress-header">
+                <span class="scan-phase" id="scanPhaseText">Initializing scan...</span>
+                <span class="scan-metrics mono" id="scanMetricsText">0 / 0 ports (0%)</span>
+            </div>
+            <div class="progress-bar-container">
+                <div class="progress-bar-fill" id="progressBarFill"></div>
+            </div>
+            <div class="live-stats">
+                <div>Open Ports Discovered: <span id="liveOpenCount">0</span></div>
+                <div>Active Target: <span id="liveTarget">127.0.0.1</span></div>
+            </div>
+        </section>
+
+        <!-- Posture & Metrics Grid -->
+        <div id="metricsGrid" class="metrics-grid hidden">
+            <div class="metric-card">
+                <div class="grade-badge-lg" id="postureGrade">A</div>
+                <div class="metric-data">
+                    <h3>Security Posture</h3>
+                    <div class="metric-value" id="postureLabel">EXCELLENT</div>
+                    <div class="metric-sub" id="postureScore">Score: 100/100</div>
+                </div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-icon">🟢</div>
+                <div class="metric-data">
+                    <h3>Open Ports</h3>
+                    <div class="metric-value text-cyan" id="metricOpenCount">0</div>
+                    <div class="metric-sub" id="metricScannedCount">Scanned: 0 ports</div>
+                </div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-icon">🛡️</div>
+                <div class="metric-data">
+                    <h3>Risk Exposures</h3>
+                    <div class="metric-value" id="metricRiskCount">0</div>
+                    <div class="metric-sub" id="metricRiskSub">0 Critical, 0 High</div>
+                </div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-icon">⏱️</div>
+                <div class="metric-data">
+                    <h3>Execution Time</h3>
+                    <div class="metric-value" id="metricDuration">0.00s</div>
+                    <div class="metric-sub" id="metricThroughput">0.0 ports/sec</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Security Findings & Remediation Section -->
+        <section id="findingsSection" class="glass-card findings-section hidden">
+            <h2>🛡️ Identified Security Findings & Remediation</h2>
+            <div id="findingsContainer" class="findings-list">
+                <!-- Dynamically populated -->
+            </div>
+        </section>
+
+        <!-- Discovered Ports Table -->
+        <section id="resultsSection" class="glass-card results-section hidden">
+            <div class="results-header">
+                <h2>📡 Discovered Network Ports & Services</h2>
+                <div class="table-controls">
+                    <input type="text" id="tableSearch" class="search-input" placeholder="🔍 Filter service / port..." oninput="filterResultsTable()">
+                    <button class="btn-secondary" onclick="exportDownload('html')">📄 Export HTML</button>
+                    <button class="btn-secondary" onclick="exportDownload('json')">💾 Export JSON</button>
+                    <button class="btn-secondary" onclick="exportDownload('csv')">📊 Export CSV</button>
+                </div>
+            </div>
+
+            <div class="table-wrapper">
+                <table class="custom-table" id="resultsTable">
+                    <thead>
+                        <tr>
+                            <th>Host</th>
+                            <th>Port / Protocol</th>
+                            <th>State</th>
+                            <th>Service</th>
+                            <th>Service Banner / SSL Details</th>
+                        </tr>
+                    </thead>
+                    <tbody id="resultsTableBody">
+                        <!-- Populated dynamically -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Live Terminal Stream Logs -->
+        <section class="glass-card logs-section">
+            <div class="logs-header">
+                <h3>🖥️ Live Execution Logs</h3>
+                <button class="btn-secondary" style="padding: 4px 8px; font-size: 11px;" onclick="clearLogs()">Clear</button>
+            </div>
+            <div class="logs-body mono" id="logsBody">
+                <div class="log-line text-muted">[SYSTEM] Cyber Sentinel Web Console initialized. Ready for scan commands.</div>
+            </div>
+        </section>
+
+        <footer class="footer">
+            Cyber Sentinel Security Audit Suite • Engineered with Python AsyncIO & Sockets • Defensive Network Diagnostics
+        </footer>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

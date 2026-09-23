@@ -1,0 +1,31 @@
+name: Cyber Security Scanner CI
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        python-version: ["3.9", "3.10", "3.11", "3.12"]
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Set up Python ${{ matrix.python-version }}
+      uses: actions/setup-python@v5
+      with:
+        python-version: ${{ matrix.python-version }}
+
+    - name: Run Unit Tests
+      run: |
+        python -m unittest test_enhanced_scanner.py -v
+
+    - name: Test CLI Execution
+      run: |
+        python port_scanner.py -t 127.0.0.1 -p 80,443,8080 --engine async --html test_report.html
